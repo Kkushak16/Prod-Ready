@@ -10,6 +10,7 @@ description: >-
   reliability (backups, structured logs, OpenTelemetry, timeouts, integration
   tests, rollbacks, P95 latency). Use when the user types /prodready or asks to
   make an app production-ready, harden it, or apply this checklist.
+license: PolyForm-Noncommercial-1.0.0 (free for personal use; commercial use needs a paid licence)
 ---
 
 # prodready: production-hardening checklist
@@ -157,3 +158,5 @@ Do not invent infrastructure the app does not need.
 - No secrets in code, bundles or git history added by this work.
 - The report lists anything the user must do: credentials, rotating secrets,
   approving infrastructure, running migrations.
+
+<!-- prodready (c) 2026 Kushak Dohare. Free for personal and noncommercial use under PolyForm Noncommercial 1.0.0. Commercial use needs a licence: https://github.com/Kkushak16/Prod-Ready/blob/main/COMMERCIAL.md -->

@@ -6,6 +6,14 @@
 
 Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, and any agent that reads `AGENTS.md` or Agent Skills.
 
+<p>
+<a href="LICENSE"><img alt="Free for personal use" src="https://img.shields.io/badge/personal%20use-free-2ea44f"></a>
+<a href="COMMERCIAL.md"><img alt="Commercial licence available" src="https://img.shields.io/badge/commercial-licence-0b6ff2"></a>
+<img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-555">
+</p>
+
+> **Free for personal and noncommercial use.** Using it on paid work or in a company? You need a [commercial licence](COMMERCIAL.md). Companies can evaluate it free for 30 days.
+
 ## The problem
 
 Ask an agent to "make this production-ready" and you get a few random fixes. It might add caching but no cache invalidation. It might hide an admin button but leave the API route open. It might add a load balancer to an app that keeps sessions in memory. Nothing is checked, and you can't tell what was skipped.
@@ -21,6 +29,8 @@ One checklist with 34 items in five areas. Each item says what "done" looks like
 | **Performance** | Redis caching with invalidation, debounced search, lazy loading, AVIF/WebP images, cursor pagination, N+1 query fixes, indexes, Brotli compression |
 | **UI/UX** | Skeleton loaders, optimistic UI with rollback, no layout shift, responsive at 360/768/1280 px, empty states, smooth transitions that respect reduced motion |
 | **Scalability** | Stateless servers, background queues, load balancing, circuit breakers, idempotency keys for payments |
+
+See a shortened real run in [EXAMPLES.md](EXAMPLES.md).
 
 ## How it works
 
@@ -130,6 +140,12 @@ python scripts/sync.py          # regenerate every agent's copy
 python scripts/sync.py --check  # fail if a copy is out of date (CI runs this)
 ```
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request: contributions can be included in the paid commercial licence. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
-Copyright © 2026 Kushak Dohare. All rights reserved. See [LICENSE](LICENSE). For licensing or commercial use, contact [@Kkushak16](https://github.com/Kkushak16).
+**Free** for personal use, study, hobby projects, and charities, schools, public research bodies and government institutions, under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+**Paid** for commercial use: freelance and client work, companies, agencies, and anyone bundling prodready into something they sell. See [COMMERCIAL.md](COMMERCIAL.md) for tiers and how to buy, or [request a licence](https://github.com/Kkushak16/Prod-Ready/issues/new?template=commercial-license.yml).
+
+Copyright © 2026 Kushak Dohare.

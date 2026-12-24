@@ -1,6 +1,6 @@
 {
   "name": "prodready",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Production-hardening checklist for AI coding agents: performance, UI/UX, security, scalability and reliability, applied to your app with checks and a report. Type /prodready.",
   "author": {
     "name": "Kushak Dohare",
@@ -8,7 +8,7 @@
   },
   "homepage": "https://github.com/Kkushak16/Prod-Ready",
   "repository": "https://github.com/Kkushak16/Prod-Ready",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "keywords": [
     "production",
     "hardening",

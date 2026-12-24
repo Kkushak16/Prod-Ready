@@ -1,0 +1,23 @@
+name: Bug or bad agent behaviour
+description: prodready made a wrong change, skipped something, or didn't load.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options: [Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, Other]
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: App stack
+      placeholder: "e.g. Next.js, Postgres, Redis"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Paste the relevant part of the agent's plan or report. Remove secrets first.
+    validations:
+      required: true

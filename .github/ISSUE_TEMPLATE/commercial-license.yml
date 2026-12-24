@@ -1,0 +1,33 @@
+name: Commercial licence request
+description: Get a quote for using prodready commercially.
+title: "Commercial licence: <company or name>"
+labels: ["commercial-licence"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Don't post private details here; you'll get a private follow-up for the invoice and signed licence.
+        Not sure you need one? See [COMMERCIAL.md](https://github.com/Kkushak16/Prod-Ready/blob/main/COMMERCIAL.md).
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier
+      options: [Solo, Team (up to 20 developers), Company (unlimited), Redistribution]
+    validations:
+      required: true
+  - type: input
+    id: seats
+    attributes:
+      label: Number of developers
+      placeholder: "e.g. 5"
+  - type: dropdown
+    id: agents
+    attributes:
+      label: Agents you use
+      multiple: true
+      options: [Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, Other]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Invoicing country, procurement needs, or questions.
