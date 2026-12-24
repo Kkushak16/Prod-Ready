@@ -1,0 +1,42 @@
+{
+  "name": "prodready",
+  "version": "1.0.0",
+  "description": "Production-hardening checklist for AI coding agents: performance, UI/UX, security, scalability and reliability, applied to your app with checks and a report. Type /prodready.",
+  "author": {
+    "name": "Kushak Dohare",
+    "url": "https://github.com/Kkushak16"
+  },
+  "homepage": "https://github.com/Kkushak16/Prod-Ready",
+  "repository": "https://github.com/Kkushak16/Prod-Ready",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "production",
+    "hardening",
+    "security",
+    "performance",
+    "scalability",
+    "reliability",
+    "redis",
+    "checklist",
+    "ux"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "prodready",
+    "shortDescription": "Make any app production-ready.",
+    "developerName": "Kushak Dohare",
+    "category": "Coding",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Make this app production-ready.",
+      "Run the prodready security pass on this repo.",
+      "Add Redis caching and pagination to this app."
+    ],
+    "brandColor": "#0b6ff2",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.png"
+  }
+}

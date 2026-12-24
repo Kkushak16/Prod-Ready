@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "prodready",
+  "displayName": "prodready",
+  "version": "1.0.0",
+  "description": "Production-hardening checklist for AI coding agents: performance, UI/UX, security, scalability and reliability, applied to your app with checks and a report. Type /prodready.",
+  "author": {
+    "name": "Kushak Dohare",
+    "url": "https://github.com/Kkushak16"
+  },
+  "homepage": "https://github.com/Kkushak16/Prod-Ready",
+  "repository": "https://github.com/Kkushak16/Prod-Ready",
+  "suggestedPrompts": [
+    "Make this app production-ready",
+    "Run the prodready security pass on this repo"
+  ]
+}
