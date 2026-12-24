@@ -1,147 +1,138 @@
-# prodready: production-hardening checklist
+# prodready
 
-Apply the checklist below to the app in the current workspace. Work only on what
-the app actually has: a static site has no database, so N+1 queries and backups
-do not apply. Mark those items "not applicable" with a reason and move on.
-Do not invent infrastructure the app does not need.
+Make a working app safe to ship: protect its data, keep it up, make it fast,
+and make it usable by everyone. Work on what the app actually has. A static site
+has no database, so mark database items "not applicable" with a reason. Never
+add infrastructure the app does not need.
+
+## Commands
+
+The user may name a command and a target (a route, page, folder or service).
+Narrow targets get closer review. With no command, run the full pass.
+
+| Command | What it does |
+|---|---|
+| *(none)* | Full pass: audit, plan, fix, verify, report |
+| `init` | Write `PRODREADY.md`, the project context every run reads |
+| `audit [target]` | Read-only scored report with P0-P3 findings. Changes nothing |
+| `fix [P0\|P1\|area]` | Fix findings from the last report, highest severity first |
+| `security` `reliability` `performance` `ux` `harden` `scale` | One area only |
+| `ci` | Add free automated checks to CI so regressions fail the build |
+
+Detailed playbooks live in `skills/prodready/references/` in the prodready repo
+(copy that folder into your project to use them): `init.md`,
+`audit.md`, `security.md`, `reliability.md`, `performance.md`, `ux.md`,
+`harden.md`, `scale.md`, `ci.md`. Read the one for the area you are working on.
+If they are missing, use the summaries below.
+
+## Rules
+
+- **Evidence or it didn't happen.** Every finding names a file and line, a URL
+  or a command output. Every fix names the check that proves it, and you run it.
+- **Preserve.** Fixes keep the app's behaviour, look and copy, except where the
+  item itself requires a change. This is hardening, not a redesign.
+- **Ask first** before: paid or hosted services, infrastructure or deploy
+  changes, database migrations, changing how passwords or sessions are stored,
+  new dependencies, or deleting anything.
+- **No fake progress.** Never leave stubs, TODOs, mock data or disabled tests
+  and call the item done. Never skip or weaken a failing test to go green.
+- **Never print secrets** in plans, reports or logs. Refer to them by name.
+
+## Severity
+
+Rank by risk to users and the business, not by effort:
+
+- **P0 Blocking:** data breach or loss, broken payments, auth bypass, outage,
+  or a user who cannot complete the main task. Fix now.
+- **P1 Major:** likely failure under real traffic, a WCAG 2.2 AA blocker, or a
+  serious exposure needing unusual access. Fix before launch.
+- **P2 Minor:** degraded experience with a workaround. Fix next.
+- **P3 Polish:** little real impact. Keep the list short.
 
 ## Process
 
-1. **Survey first.** Before changing anything, read the code. Find the stack
-   (frontend, backend, database, hosting, package manager), how the app is run,
-   built and tested, and what already exists (caching, auth, logging, tests).
-   Run the existing tests and build once, and note the baseline result.
-2. **Plan.** Write a table: each checklist item, whether it applies, what exists
-   now, and the planned change. Show it to the user before step 3.
-3. **Ask before costly or risky steps.** Get a yes before you:
-   - add a paid or hosted service (Redis host, queue, monitoring vendor, CDN),
-   - change infrastructure or deploy config (load balancer, scaling, CI rollback),
-   - run a database migration, or change how passwords or sessions are stored,
-   - add a new dependency where the platform or an installed library would do.
-4. **Implement in this order:** security, reliability, performance, UI/UX,
-   scalability. Security first, because the other changes are wasted on an app
-   that leaks data. Make small commits, one area at a time, only if the user
-   asked you to commit.
-5. **Verify every change** with the check named in each section. A change that
-   was not checked is not done.
-6. **Report.** For each item: done (with how it was checked), skipped (why), or
-   needs the user (what they must decide or provide, such as credentials).
+1. **Context.** Read `PRODREADY.md` if it exists. If not, infer the stack, users
+   and hosting from the code, and ask only what you can't infer: expected
+   traffic, data sensitivity, compliance needs, budget, and anything off-limits.
+2. **Baseline.** Run the existing tests, build and linters once. Record results.
+3. **Audit.** Check every item below. Score each area 0-4 (see `audit.md`).
+4. **Plan.** Show findings by severity with the planned fix for each. Wait for
+   the user's go-ahead before step 5.
+5. **Fix** in severity order (all P0 first), then by area: security,
+   reliability, performance, UX, edge cases, scale. Small commits per area, only
+   if the user asked you to commit.
+6. **Verify.** Run each fix's check, then the baseline again. No regressions.
+7. **Report.** Save it to `.prodready/report.md`: score before and after, each
+   item done (with proof), skipped (with reason), or needs the user.
 
-## 1. Security
+## Checklist
 
-- **Password hashing:** Argon2id via a maintained library, with the library's
-  recommended parameters. Existing hashes: re-hash on next successful login and
-  never force a mass reset. Check: a test registers, logs in, and rejects a
-  wrong password.
-- **Secrets:** API keys and secrets live on the server, in environment variables
-  or a secret manager. None in frontend bundles, client code or git. Check: grep
-  the repo and the built bundle for key patterns. Add `.env` to `.gitignore` and
-  commit a `.env.example` with names only. If a secret was ever committed, tell
-  the user to rotate it. Removing it from the code is not enough.
-- **RBAC:** roles and permissions are checked on the server for every protected
-  route or action, not just hidden in the UI. Default is deny. Check: tests where
-  each role calls a route it may not use and gets 403.
-- **SQL injection:** parameterized queries or the ORM's query builder everywhere.
-  No string-built SQL from user input. Check: grep for string concatenation or
-  template strings in queries.
-- **Rate limiting:** on login, signup, password reset, and costly or public
-  endpoints. Keep counters in a shared store (Redis) when there is more than one
-  instance. Return 429 with `Retry-After`. Check: a test or script that exceeds
-  the limit.
-- **Cookies:** session cookies set `HttpOnly`, `Secure` and `SameSite=Lax` (or
-  `Strict`). Use `SameSite=None` only for cross-site needs, and then add CSRF
-  protection. Check: inspect the `Set-Cookie` header.
-- **Input validation:** validate type, length, format and range on the server
-  with a schema (for example zod, pydantic or Joi). Reject unknown fields. Escape
-  output by context to prevent XSS. Client-side checks are for UX only.
+### Security (`security.md`)
+- Passwords: Argon2id with library defaults; re-hash old hashes on next login.
+- Secrets on the server only (env or secret manager), never in client bundles or
+  git. Scan the repo and the built bundle. A leaked secret must be rotated.
+- Authorization on the server for every protected route, default deny, owner
+  checks on every record (no IDOR). Role tests expect 403.
+- Parameterized queries only. Escape output by context (XSS). No `eval` on input.
+- Validate type, length, format and range on the server with a schema. Reject
+  unknown fields. Limit upload type and size.
+- Rate limits on auth, reset and costly endpoints, stored in a shared store;
+  429 with `Retry-After`.
+- Cookies `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF protection where needed.
+- Security headers: CSP, HSTS, `X-Content-Type-Options`, frame-ancestors.
+- Dependencies: no known critical vulnerabilities (`npm audit`, `pip-audit`).
 
-## 2. Reliability and monitoring
+### Reliability (`reliability.md`)
+- Timeouts on every outbound call; retries with backoff, a cap and jitter.
+- Structured JSON logs with request id; no secrets or personal data in logs.
+- OpenTelemetry traces; P95 latency per route as a histogram.
+- Health and readiness endpoints. Graceful shutdown drains requests.
+- Integration tests for the main flows, run in CI.
+- Backups on a schedule, with one restore actually tested.
+- Deploys roll back automatically when health checks fail.
 
-- **Timeouts:** every outbound call (HTTP, database, Redis, queue) has a timeout,
-  and retries use backoff and a cap. No request can hang forever.
-- **Structured logging:** JSON logs with level, timestamp, request id, route,
-  status and duration. Never log passwords, tokens, or full card or personal data.
-- **OpenTelemetry:** traces for incoming requests, database calls and outbound
-  HTTP, exported over OTLP to an endpoint set by an environment variable. Put the
-  trace id in the logs.
-- **P95 latency:** record request duration as a histogram metric per route, and
-  give the user the query or dashboard that shows P95.
-- **Integration tests:** cover the main user flows end to end against a real
-  test database or container, and run them in CI.
-- **Backups:** scheduled database backups with retention, plus a written restore
-  procedure. Test one restore. A backup that was never restored is untested.
-- **Automatic rollback:** the deploy runs a health check and returns to the
-  previous release when the check fails. Needs the user's yes (step 3).
+### Performance (`performance.md`)
+- Redis cache-aside for hot reads: versioned keys, TTL on every key, cleared
+  on writes, no per-user data under shared keys, app still works if Redis is down.
+- No N+1 queries; indexes for frequent filters and sorts; bounded result sets
+  with cursor pagination and a server-side max page size.
+- Core Web Vitals on a throttled mid-range phone: LCP < 2.5 s, INP < 200 ms,
+  CLS < 0.1.
+- Images in AVIF or WebP with `srcset`, sizes and dimensions; lazy below the fold.
+- Code split by route; heavy widgets load on demand; no unused dependencies.
+- Debounced search (about 300 ms) that cancels stale requests.
+- Brotli or gzip on text responses; long cache headers on hashed assets.
 
-## 3. Performance
+### UX and accessibility (`ux.md`)
+- WCAG 2.2 AA: text contrast 4.5:1 (3:1 large), visible focus, full keyboard
+  use, labels on inputs, alt text, semantic headings and landmarks, buttons
+  that are buttons.
+- Touch targets at least 24 px (44 px recommended).
+- Every data view has loading (skeleton), empty, error and success states.
+- Optimistic updates only for reversible actions, with rollback on failure.
+- No layout shift; responsive at 360, 768 and 1280 px with no sideways scroll.
+- Motion respects `prefers-reduced-motion` by swapping, not deleting, feedback.
+- Colours come from design tokens; dark mode, if present, keeps contrast.
 
-- **Redis caching:** cache-aside pattern for expensive, read-heavy data.
-  - Namespaced keys with a version, for example `app:v1:product:42`.
-  - A TTL on every key.
-  - Delete or update keys on every write that changes the cached data.
-  - Never put private or per-user data under a shared key.
-  - If Redis is down, the app keeps working by reading from the database.
-  - Redis URL from an environment variable. Local dev via docker compose.
-  - Check: a test or log shows a miss, then a hit, then a miss after an update.
-- **Debouncing:** search and autocomplete inputs wait about 300 ms after the last
-  keystroke. Cancel in-flight requests that are now stale (AbortController).
-- **Lazy loading:** `loading="lazy"` on images below the fold. Split code by
-  route. Load heavy widgets (maps, charts, editors) on demand.
-- **Images:** serve AVIF or WebP with a fallback via `<picture>`. Use responsive
-  `srcset` and `sizes`, and set width and height on every image.
-- **Pagination:** cursor-based for feeds and large tables, with a maximum page
-  size enforced on the server. No endpoint returns an unbounded list.
-- **N+1 queries:** use eager loading, joins or a dataloader. Check: count the
-  queries for a list page before and after.
-- **Query tuning:** add indexes for frequent WHERE, JOIN and ORDER BY columns.
-  Check slow queries with `EXPLAIN`. Select only the columns needed.
-- **Compression:** Brotli, with gzip as a fallback, for text responses at the
-  server or CDN. Check: `curl -H "Accept-Encoding: br" -I` shows
-  `content-encoding: br`.
+### Edge cases (`harden.md`)
+- Long text (100+ characters), emoji, RTL and CJK input don't break layouts.
+  Use logical CSS properties (`margin-inline-start`).
+- Offline and slow networks show clear errors with retry, not frozen spinners.
+- Double-clicking submit creates one record. Large lists (1,000+ items) stay
+  fast. Forced API errors show useful messages.
+- Error messages say what happened and what to do, and never leak stack traces.
 
-## 4. UI/UX
-
-- **Visual design:** one consistent set of colour, type, spacing and radius
-  tokens, taken from the existing design. Do not restyle to a new look the user
-  did not ask for.
-- **Skeleton loaders:** placeholders shaped like the real content wherever data
-  loads. No blank screens.
-- **Optimistic UI:** for quick, reversible actions (like, toggle, reorder). Roll
-  back and show an error if the server rejects.
-- **No layout shift:** reserve space for images, ads, embeds and late content,
-  and use `font-display` wisely. Check: Lighthouse CLS under 0.1.
-- **Responsive:** test at 360, 768 and 1280 px widths. Touch targets at least
-  44 px. No horizontal scroll.
-- **Empty states:** a short message plus the next action (create, import, clear
-  filters), for every list, search and dashboard.
-- **Page transitions:** short (150 to 300 ms) using the View Transitions API or
-  the framework's router. Respect `prefers-reduced-motion`.
-- Keep accessibility while doing all of this: focus states, labels, contrast,
-  and keyboard use.
-
-## 5. Scalability and infrastructure
-
-- **Stateless servers:** sessions, rate-limit counters, caches and uploads live
-  in shared stores (Redis, database, object storage), not in process memory or
-  on local disk. This is what makes the next two items possible.
-- **Horizontal scaling and load balancing:** the app runs as several identical
-  instances behind a load balancer, with a `/healthz` endpoint for health checks.
-  Needs the user's yes (step 3).
-- **Background queues:** email, exports, image processing, webhooks and other
-  slow work go to a queue (for example BullMQ, Celery or Sidekiq). The request
-  returns at once with a job id or status.
-- **Circuit breakers:** wrap calls to external services so repeated failures trip
-  the breaker, the app serves a fallback, and the service gets time to recover.
-- **Idempotency keys:** payment and other non-repeatable POST endpoints accept an
-  `Idempotency-Key` header. The server stores the first result for that key and
-  returns it on retries.
+### Scalability (`scale.md`)
+- Stateless servers: sessions, counters, caches and uploads in shared stores.
+- Slow work (email, exports, webhooks, media) goes to a background queue.
+- Circuit breakers with fallbacks around external services.
+- Idempotency keys on payments and other non-repeatable writes.
+- Several instances behind a load balancer, only with the user's yes.
 
 ## Done when
 
-- Every item is marked done, skipped with a reason, or waiting on the user.
-- Tests and the build pass, and are no worse than the baseline from step 1.
-- No secrets in code, bundles or git history added by this work.
-- The report lists anything the user must do: credentials, rotating secrets,
-  approving infrastructure, running migrations.
+- Every item is done, not applicable, or waiting on the user, with a reason.
+- No P0 remains. Tests and build are no worse than the baseline.
+- `.prodready/report.md` lists scores, proof, and what the user must do next.
 
 <!-- prodready (c) 2026 Kushak Dohare. Free for personal and noncommercial use under PolyForm Noncommercial 1.0.0. Commercial use needs a licence: https://github.com/Kkushak16/Prod-Ready/blob/main/COMMERCIAL.md -->

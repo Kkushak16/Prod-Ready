@@ -2,44 +2,62 @@
 
 # prodready
 
-**Type `/prodready` and your AI coding agent hardens your app for production:** security, reliability, performance, UI/UX and scalability. It checks every change and tells you what it did, what it skipped, and what still needs you.
+**Type `/prodready` and your AI coding agent audits and hardens your whole app for production:** security, reliability, performance, UX and accessibility, edge cases and scalability. Findings are ranked P0 to P3, every fix is checked, and you get a scored report of what was done, what was skipped, and what still needs you.
 
 Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, and any agent that reads `AGENTS.md` or Agent Skills.
 
 <p>
 <a href="LICENSE"><img alt="Free for personal use" src="https://img.shields.io/badge/personal%20use-free-2ea44f"></a>
 <a href="COMMERCIAL.md"><img alt="Commercial licence available" src="https://img.shields.io/badge/commercial-licence-0b6ff2"></a>
-<img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-555">
+<img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-555">
 </p>
 
 > **Free for personal and noncommercial use.** Using it on paid work or in a company? You need a [commercial licence](COMMERCIAL.md). Companies can evaluate it free for 30 days.
 
 ## The problem
 
-Ask an agent to "make this production-ready" and you get a few random fixes. It might add caching but no cache invalidation. It might hide an admin button but leave the API route open. It might add a load balancer to an app that keeps sessions in memory. Nothing is checked, and you can't tell what was skipped.
+Ask an agent to "make this production-ready" and you get a few random fixes. It might add caching but no cache invalidation. It might hide an admin button but leave the API route open. It might add a load balancer to an app that keeps sessions in memory. Nothing is checked, nothing is ranked, and you can't tell what was skipped.
+
+Design tools catch some of this on the frontend. Nothing covers the whole stack: the database, the API, the infrastructure and the interface together.
 
 ## The solution
 
-One checklist with 34 items in five areas. Each item says what "done" looks like and how the agent proves it.
+One skill that audits and fixes the whole app, in six areas. Every item says what "done" looks like and how the agent proves it.
 
-| Area | What the agent does |
+| Area | What the agent checks and fixes |
 |------|---------------------|
-| **Security** | Argon2id password hashing, secrets kept on the server, server-side RBAC, parameterized queries, rate limiting, secure cookies, server-side input validation |
-| **Reliability** | Timeouts on every outbound call, structured JSON logs, OpenTelemetry traces, P95 latency metrics, integration tests, tested backups, automatic rollback |
-| **Performance** | Redis caching with invalidation, debounced search, lazy loading, AVIF/WebP images, cursor pagination, N+1 query fixes, indexes, Brotli compression |
-| **UI/UX** | Skeleton loaders, optimistic UI with rollback, no layout shift, responsive at 360/768/1280 px, empty states, smooth transitions that respect reduced motion |
-| **Scalability** | Stateless servers, background queues, load balancing, circuit breakers, idempotency keys for payments |
+| **Security** | Argon2id passwords, server-only secrets, authorization and record ownership (no IDOR), parameterized queries, XSS, input and upload validation, rate limits, cookies and CSRF, security headers, vulnerable dependencies |
+| **Reliability** | Timeouts and retries, structured logs, OpenTelemetry traces, P95 latency, health checks, graceful shutdown, integration tests, tested backups, automatic rollback |
+| **Performance** | Redis caching with invalidation, N+1 queries, indexes, cursor pagination, Core Web Vitals (LCP, INP, CLS), AVIF/WebP images, code splitting, debounced search, compression |
+| **UX and accessibility** | WCAG 2.2 AA (contrast, keyboard, focus, labels, semantics), touch targets, loading, empty and error states, optimistic UI with rollback, no layout shift, responsive layouts, reduced motion |
+| **Edge cases** | Long text, emoji, right-to-left and CJK text, offline and slow networks, double submits, large data, forced API errors, session expiry, concurrent edits |
+| **Scalability** | Stateless servers, background queues, circuit breakers, idempotency keys, connection pools, load balancing |
 
 See a shortened real run in [EXAMPLES.md](EXAMPLES.md).
 
+## Commands
+
+```
+/prodready                       full pass: audit, plan, fix, verify, report
+/prodready init                  write PRODREADY.md, the project context every run reads
+/prodready audit [target]        read-only scored report with P0-P3 findings
+/prodready fix P0                fix the blocking findings from the last report
+/prodready security checkout     one area, one target
+/prodready ci                    add free CI gates so fixes stay fixed
+```
+
+Areas: `security`, `reliability`, `performance`, `ux`, `harden`, `scale`. A target can be a route, page, folder or service. Narrow targets get a closer review.
+
 ## How it works
 
-1. **Survey.** The agent reads your code, finds the stack, and runs your tests and build once as a baseline.
-2. **Plan.** It shows you a table of every item: does it apply, what exists now, what it will change. A static site doesn't get Redis. Items that don't fit are skipped with a reason.
-3. **Ask first.** Before anything costly or risky, it asks: paid services, infrastructure, database migrations, password or session storage, new dependencies.
-4. **Build in order.** Security, then reliability, performance, UI/UX, scalability. Security comes first because the rest is wasted on an app that leaks data.
-5. **Verify.** Every change has a named check: a test, a header, a query count, a Lighthouse score.
-6. **Report.** Each item ends as done (with proof), skipped (with a reason), or needs you (credentials, approvals, secrets to rotate).
+1. **Context.** It reads `PRODREADY.md`: your stack, traffic, sensitive data, compliance, budget and what's off-limits. If the file doesn't exist, it works out what it can from the code and asks only the rest.
+2. **Baseline.** It runs your tests, build and linters once, so it can prove nothing got worse.
+3. **Audit.** Every finding gets a severity (P0 blocking to P3 polish) and evidence: a file and line, a header, a query count. Each area gets a score from 0 to 4.
+4. **Plan, then ask.** You see the findings and planned fixes before any code changes. Paid services, infrastructure, migrations, password storage and new dependencies always need your yes.
+5. **Fix and verify.** All P0s first, then by area. Each fix runs its check: a test, a curl command, a Lighthouse score.
+6. **Report.** It saves `.prodready/report.md` with the score before and after, the proof for each fix, and what still needs you.
+
+The main skill stays small (about 8 KB). Detailed playbooks for each area load only when the agent works on that area, so you don't pay for context you don't use.
 
 ## Install
 
@@ -81,6 +99,8 @@ Then type `/prodready`.
 
 Copy [`.cursor/commands/prodready.md`](.cursor/commands/prodready.md) into your project's `.cursor/commands/` folder, or into `~/.cursor/commands/` for every project. Then type `/prodready`.
 
+For the detailed playbooks, also copy the [`skills/prodready/references`](skills/prodready/references) folder into your project at the same path.
+
 [`.cursor/rules/prodready.mdc`](.cursor/rules/prodready.mdc) is also included if you'd rather use it as a rule the agent pulls in when relevant.
 
 ### Windsurf
@@ -103,11 +123,13 @@ Append [`AGENTS.md`](AGENTS.md) to your project's `AGENTS.md`. Then ask the agen
 
 ```
 /prodready
-/prodready only the security section
-/prodready the checkout service, we're on Postgres and Redis Cloud
+/prodready audit
+/prodready security the checkout service, we're on Postgres and Redis Cloud
+/prodready fix P1
+/prodready harden the signup form
 ```
 
-You can name a part of the app, an area, or your stack. Otherwise the agent works it out.
+Run `/prodready init` once per project to save your context, then `audit` to see where you stand.
 
 ## How to know it's working
 
@@ -118,7 +140,7 @@ You can name a part of the app, an area, or your stack. Otherwise the agent work
 
 ## Customize
 
-Add your own rules after the checklist in your project's `AGENTS.md` or `CLAUDE.md`, for example:
+Run `/prodready init` to save your stack, traffic, compliance and budget in `PRODREADY.md`. Add project-specific rules under its **Decisions** heading, or in your `AGENTS.md` or `CLAUDE.md`, for example:
 
 ```markdown
 ## Project rules for prodready
@@ -129,7 +151,21 @@ Add your own rules after the checklist in your project's `AGENTS.md` or `CLAUDE.
 
 ## Tradeoff
 
-prodready is thorough and asks before big moves. On a small script or a prototype, ask for one area instead (`/prodready only performance`).
+prodready is thorough and asks before big moves. On a small script or a prototype, run one area or `audit` instead of the full pass.
+
+## prodready and Impeccable
+
+[Impeccable](https://github.com/pbakaus/impeccable) is an excellent design tool: it steers how a frontend looks and catches AI design clichés. prodready borrows some of its best ideas, credited in [NOTICE.md](NOTICE.md), and covers what a design tool doesn't:
+
+| | Impeccable | prodready |
+|---|---|---|
+| Focus | Visual design and frontend craft | The whole app: data, API, infrastructure and interface |
+| Security, reliability, scale | Frontend side only (input validation, error states, loading speed) | Core of the checklist, backend and infrastructure included |
+| Setup | `npx` installer and a bundled engine binary (also a CLI detector, live mode and browser extension) | Plain Markdown. Nothing to install or run |
+| Before risky changes | Asks about design direction, then finishes the job | Always asks before paid services, infrastructure, migrations and new dependencies |
+| Severity | P0-P3 by user impact | P0-P3 by risk, where data loss, breaches and broken payments are always P0 |
+
+They work well together: Impeccable for how it looks, prodready for whether it's safe to ship.
 
 ## For contributors
 
@@ -148,4 +184,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request: contribut
 
 **Paid** for commercial use: freelance and client work, companies, agencies, and anyone bundling prodready into something they sell. See [COMMERCIAL.md](COMMERCIAL.md) for tiers and how to buy, or [request a licence](https://github.com/Kkushak16/Prod-Ready/issues/new?template=commercial-license.yml).
 
-Copyright © 2026 Kushak Dohare.
+Copyright © 2026 Kushak Dohare. Parts adapt ideas from Impeccable (Apache 2.0); see [NOTICE.md](NOTICE.md).

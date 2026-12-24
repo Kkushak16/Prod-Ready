@@ -4,15 +4,15 @@
     "name": "Kushak Dohare"
   },
   "metadata": {
-    "description": "Production-hardening checklist for AI coding agents: performance, UI/UX, security, scalability and reliability, applied to your app with checks and a report. Type /prodready.",
-    "version": "1.1.0"
+    "description": "Full-stack production readiness for AI coding agents: audits and fixes security, reliability, performance, UX and accessibility, edge cases and scalability, with P0-P3 severity, scored reports and a check for every fix. Type /prodready.",
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "prodready",
       "source": "./",
-      "description": "Production-hardening checklist for AI coding agents: performance, UI/UX, security, scalability and reliability, applied to your app with checks and a report. Type /prodready.",
-      "version": "1.1.0",
+      "description": "Full-stack production readiness for AI coding agents: audits and fixes security, reliability, performance, UX and accessibility, edge cases and scalability, with P0-P3 severity, scored reports and a check for every fix. Type /prodready.",
+      "version": "2.0.0",
       "author": {
         "name": "Kushak Dohare",
         "url": "https://github.com/Kkushak16"

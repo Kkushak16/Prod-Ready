@@ -24,6 +24,10 @@ def parse(text):
 
 
 def targets(desc, body):
+    # copies outside the skill folder find the playbooks under skills/prodready/references/
+    old = 'Detailed playbooks live in `references/` next to this file:'
+    assert old in body, 'SKILL.md playbook sentence changed; update sync.py'
+    body = body.replace(old, 'Detailed playbooks live in `skills/prodready/references/` in the prodready repo\n(copy that folder into your project to use them):')
     short = desc.split(' Use when')[0]
     quoted = desc.replace('"', '\\"')
     assert "'''" not in body, "body cannot contain ''' (breaks the Gemini TOML literal string)"
