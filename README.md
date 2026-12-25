@@ -9,7 +9,7 @@ Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub
 <p>
 <a href="LICENSE"><img alt="Free for personal use" src="https://img.shields.io/badge/personal%20use-free-2ea44f"></a>
 <a href="COMMERCIAL.md"><img alt="Commercial licence available" src="https://img.shields.io/badge/commercial-licence-0b6ff2"></a>
-<img alt="Version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-555">
+<img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-555">
 </p>
 
 > **Free for personal and noncommercial use.** Using it on paid work or in a company? You need a [commercial licence](COMMERCIAL.md). Companies can evaluate it free for 30 days.
@@ -22,7 +22,7 @@ Design tools catch some of this on the frontend. Nothing covers the whole stack:
 
 ## The solution
 
-One skill that audits and fixes the whole app, in six areas. Every item says what "done" looks like and how the agent proves it.
+One skill that audits and fixes the whole app, in seven areas, and tests it by hand before handing it back. Every item says what "done" looks like and how the agent proves it.
 
 | Area | What the agent checks and fixes |
 |------|---------------------|
@@ -46,7 +46,7 @@ See a shortened real run in [EXAMPLES.md](EXAMPLES.md).
 /prodready ci                    add free CI gates so fixes stay fixed
 ```
 
-Areas: `security`, `reliability`, `performance`, `ux`, `harden`, `scale`. A target can be a route, page, folder or service. Narrow targets get a closer review.
+Areas: `security`, `reliability`, `performance`, `ux`, `harden`, `scale`, `deploy`. A target can be a route, page, folder or service. Narrow targets get a closer review.
 
 ## How it works
 

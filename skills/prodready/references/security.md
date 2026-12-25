@@ -16,7 +16,11 @@ Fix security first: the other areas don't matter if the app leaks data.
 | Rate limiting | Auth, reset, signup, search, AI and payment endpoints | Script exceeds the limit and gets 429 with `Retry-After` |
 | Cookies and CSRF | `Set-Cookie` headers | `HttpOnly; Secure; SameSite=Lax`; state-changing forms carry a CSRF token if cookies are cross-site |
 | Headers | `curl -I` the app | CSP, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `frame-ancestors` |
-| Dependencies | `npm audit --omit=dev`, `pip-audit`, `govulncheck` | No critical or high issues left without a written reason |
+| Two-factor auth | Login flow has only a password; admin accounts without 2FA | TOTP or passkey enrolment works; admins can't skip it; a wrong code fails; recovery codes work once each; code attempts hit the rate limit |
+| Row-level security | Supabase or Postgres tables with user data where RLS is off (`select relname from pg_class where relrowsecurity = false`) | RLS on with owner policies; a test as user A reading user B's rows returns nothing; the service key is not in the client bundle |
+| Webhook signatures | Webhook handlers that parse the body before checking a signature, or compare with `==` | A forged or changed payload gets 400; a replayed old timestamp gets 400; the same event id twice is processed once |
+| Least privilege | Admin or owner roles used by default; database user with superuser rights; broad cloud or CI tokens | Each role, key and token lists only the permissions it uses; a test shows a normal user gets 403 on admin actions |
+| Dependencies | `npm audit --omit=dev`, `pip-audit`, `govulncheck`; `npm outdated`; no Dependabot or Renovate config | No critical or high issues left without a written reason; lockfile committed; an update bot is configured |
 | SSRF | Code that fetches a URL the user supplies | Allow-list of hosts; private IP ranges blocked |
 
 ## Notes
@@ -30,3 +34,7 @@ Fix security first: the other areas don't matter if the app leaks data.
 - **CSP:** start with `Content-Security-Policy-Report-Only` if the app loads
   third-party scripts, and tighten once reports are clean.
 - **Error responses:** never return stack traces, SQL errors or internal paths.
+- **Webhooks:** verify against the raw request bytes, before JSON parsing.
+  Use the provider's own library when it has one (Stripe, Razorpay, GitHub).
+- **2FA and RLS change login and the database.** Ask before adding them, and
+  test that existing users can still sign in.

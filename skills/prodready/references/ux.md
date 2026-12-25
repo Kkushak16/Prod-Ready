@@ -33,6 +33,14 @@ Every view that loads data needs four states:
 Optimistic updates suit quick, reversible actions (like, toggle, reorder). Roll
 back and explain on failure. Don't use them for payments or deletes.
 
+## Feedback
+
+| Item | Check |
+|---|---|
+| Toasts | Success, error, warning and info look different (icon and colour, not colour alone); live region (`role="status"`, `role="alert"` for errors); dismissible; errors stay until dismissed; never the only place an error appears |
+| Form validation | A specific message next to each invalid field ("Enter a date after today", not "Invalid"); linked with `aria-describedby` and `aria-invalid`; checked on blur and submit; server errors mapped to their fields; focus moves to the first invalid field; typed input is kept |
+| Undo | Deletes, archives, moves and bulk actions show a toast with Undo for 5-10 seconds, backed by a soft delete on the server. Confirm dialogs only for actions that truly can't be undone |
+
 ## Layout and responsive
 
 - No layout shift: reserve space for images, embeds, ads and late content.
@@ -43,7 +51,13 @@ back and explain on failure. Don't use them for payments or deletes.
 
 - Colours, spacing and radii come from tokens or CSS variables, not literals
   repeated across files.
-- If dark mode exists, every text and icon keeps its contrast in both themes.
+- Dark mode: follows `prefers-color-scheme`, with a toggle saved per user. Set
+  the theme before first paint so the wrong theme never flashes. Every text and
+  icon keeps its contrast in both themes; check charts and images too.
+- Consistency: one type scale, one spacing scale, one button component with the
+  same variants (primary, secondary, danger) and states (hover, focus,
+  disabled, loading) everywhere. The same interaction works the same way on
+  every page. List the one-off styles you find and fold them into the tokens.
 
 ## Page transitions
 

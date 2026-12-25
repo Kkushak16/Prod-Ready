@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 (2026-12-25)
+
+- New area and command: `deploy` (automated pipeline, staging, environment separation, rollback, safe migrations, monitoring, load testing). Audits now score seven areas out of 28.
+- Security: two-factor authentication, row-level security, webhook signature checks, least-privilege access reviews, automated dependency updates.
+- Reliability: error tracking, graceful error fallbacks, feature flags, monitored health checks.
+- Performance: CDN for static assets, database connection pooling.
+- UX: toast notifications, field-specific form validation, undo, dark mode without a theme flash, consistent type, spacing and buttons.
+- Process: items are chosen from the user's description of the app; the running app is tested by hand before handover; a final flaw check gives every rule and item a status.
+
 ## 2.0.0 (2026-12-25)
 
 - New commands: `init` (writes `PRODREADY.md`, read on every run), `audit` (read-only scored report), `fix` (works from the last report), one command per area (`security`, `reliability`, `performance`, `ux`, `harden`, `scale`), and `ci` (free CI gates).

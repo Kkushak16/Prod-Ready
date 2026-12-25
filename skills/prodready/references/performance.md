@@ -8,6 +8,7 @@ Measure first, change second, measure again. Report numbers before and after.
 |---|---|---|
 | Redis caching | Expensive reads repeated on every request | Log or test shows miss, hit, then miss after an update |
 | N+1 queries | Loops that query per item; ORM lazy loading in list views | Query count for a list page before and after (ORM query log) |
+| Connection pooling | A new database connection per request or per query; serverless functions with no pooler | One capped pool per process, reused; connection count under load stays below the database limit |
 | Indexes | Slow query log; `EXPLAIN` shows sequential scans on large tables | `EXPLAIN` uses the index; query time before and after |
 | Unbounded results | Endpoints returning every row | Cursor pagination with a server-side max page size |
 | Select only needed columns | `SELECT *` or full objects for list views | Payload size before and after |
@@ -27,6 +28,7 @@ outage falls back to the database instead of failing the request.
 | Images | AVIF or WebP via `<picture>`, `srcset` and `sizes`, explicit width and height, `loading="lazy"` below the fold, `fetchpriority="high"` on the LCP image |
 | JavaScript | Split by route; load maps, charts and editors on demand; remove unused dependencies (bundle analyser before and after) |
 | Fonts | Subset, `font-display: swap` or `optional`, preload only the one used above the fold |
+| CDN | Static assets are served through a CDN (check the `cache-control`, `age` and `x-cache` or `cf-cache-status` headers); the host's CDN is used before adding a new one |
 | Caching | Hashed assets get `Cache-Control: public, max-age=31536000, immutable`; HTML does not |
 | Search inputs | Debounce about 300 ms; cancel stale requests with `AbortController` |
 | Rendering | No layout reads and writes in loops; animate `transform` and `opacity` only; memoise expensive React renders only where profiling shows a cost |

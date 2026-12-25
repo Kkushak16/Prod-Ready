@@ -15,8 +15,8 @@ Score each area from 0 to 4, using evidence only:
 | 1 | Repeated failures, or several P1s |
 | 0 | Any P0, or the area is missing entirely where it applies |
 
-Six areas, 24 points in total: Security, Reliability, Performance, UX and
-accessibility, Edge cases, Scalability. Score an area that doesn't apply as
+Seven areas, 28 points in total: Security, Reliability, Performance, UX and
+accessibility, Edge cases, Scalability, Deployment. Score an area that doesn't apply as
 "n/a" and scale the total, so a static site isn't punished for having no queue.
 
 | Total (as % of applicable) | Rating |

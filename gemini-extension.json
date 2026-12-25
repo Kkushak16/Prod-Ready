@@ -1,5 +1,5 @@
 {
   "name": "prodready",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Full-stack production readiness for AI coding agents: audits and fixes security, reliability, performance, UX and accessibility, edge cases and scalability, with P0-P3 severity, scored reports and a check for every fix. Type /prodready."
 }

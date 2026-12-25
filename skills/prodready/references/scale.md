@@ -12,12 +12,13 @@ nothing blocks adding one later.
 | Background queues | Email, exports, image processing, webhooks or AI calls inside the request | Request returns quickly with a job id; a worker processes the job; failures retry and land in a dead-letter queue |
 | Circuit breakers | Calls to payment, email, AI or partner APIs with no failure handling | Breaker opens after repeated failures, serves a fallback or a clear error, and recovers |
 | Idempotency keys | Payment, order and other non-repeatable POST endpoints | The same `Idempotency-Key` sent twice returns the first result and creates nothing new |
-| Database connections | Each instance opens unlimited connections | A pool with a cap; a pooler such as PgBouncer when instances multiply |
 | Load balancing | One instance, no health endpoint | Several instances behind a load balancer using `/readyz`, after the user agrees |
 | Horizontal scaling | Fixed instance count | Autoscaling on CPU or queue depth, after the user agrees |
 
 ## Notes
 
+- Connection pooling is in `performance.md`; check it again when instances
+  multiply.
 - Ask before any infrastructure change. It costs money and changes how the
   user deploys.
 - Webhooks you receive: verify signatures, store events by id, and process

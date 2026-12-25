@@ -16,13 +16,17 @@ The goal: failures are rare, visible within minutes, and easy to undo.
 | Graceful shutdown | Process exits on SIGTERM mid-request | In-flight requests finish; new ones are refused |
 | Integration tests | Only unit tests, or none | Main flows (sign up, core action, pay) run against a real test database in CI |
 | Backups | No schedule, or never restored | Scheduled backups with retention; one restore done and written down with timings |
-| Rollback | Deploys with no health gate | Failed health check returns traffic to the last release automatically |
+| Error tracking | Errors only in server logs; no frontend capture | A thrown test error shows up in the tracker with release, stack trace mapped to source, and no personal data; an alert fires on a new error |
+| Graceful errors | Blank screens on a render error; raw error text shown to users | A forced frontend error shows the error boundary fallback; a forced 500 shows a friendly message with a next step; details are in logs only |
+| Feature flags | Risky features with no off switch | Turning the flag off hides the feature without a redeploy; both states are tested |
 
 ## Notes
 
 - **Alerting:** a metric no one watches is not monitoring. Suggest alerts on
   error rate, P95 latency and failed jobs, and ask where they should go.
-- **Error tracking:** if the project uses Sentry or similar, make sure releases
-  and source maps are uploaded so errors point at real code.
-- **Feature flags:** risky changes can ship behind a flag, so turning one off
-  beats a redeploy.
+- **Error tracking:** Sentry and similar are hosted services: ask first. Upload
+  releases and source maps so errors point at real code.
+- **Feature flags:** start with config or a database table. Remove a flag once
+  its feature is fully on, so flags don't pile up.
+- **Health checks:** an endpoint nobody probes does nothing. Point the host's
+  health check or an uptime monitor at it.
