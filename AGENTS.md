@@ -33,7 +33,8 @@ If they are missing, use the summaries below.
 - **Evidence or it didn't happen.** Every finding names a file and line, a URL
   or a command output. Every fix names the check that proves it, and you run it.
 - **Preserve.** Fixes keep the app's behaviour, look and copy, except where the
-  item itself requires a change. This is hardening, not a redesign.
+  item itself requires a change. Follow the project's architecture and
+  conventions. This is hardening, not a redesign.
 - **Ask first** before: paid or hosted services (CDN, error tracking, flag
   services, staging hosts), infrastructure or deploy changes, database
   migrations (including RLS), changing login (2FA) or how passwords or
@@ -69,135 +70,104 @@ Rank by risk to users and the business, not by effort:
 4. **Plan.** Show findings by severity with the planned fix for each. Wait for
    the user's go-ahead before step 5.
 5. **Fix** in severity order (all P0 first), then by area: security,
-   reliability, performance, UX, edge cases, scale, deployment. Small commits
-   per area, only if the user asked you to commit.
+   reliability, performance, UX, edge cases, scale, deployment. One change at a
+   time, tested before the next. For speed, measure before and after, and undo
+   what didn't help. Commit per area only if the user asked.
 6. **Verify.** Run each fix's check, then the baseline again. No regressions.
    Then test the running app: start it, open it in a real browser, and walk
    every main flow end to end, including one failure path (bad input, network
    off, forced API error). Check at 360 and 1280 px, in light and dark mode if
-   both exist, by keyboard, and with the console open: no errors. Record what
-   you did and saw as proof. If the app can't be run, say why in the report.
+   both exist, by keyboard, with the console and network tabs open: no errors,
+   failed requests or steadily growing memory. Record what you did and saw. If the app can't be run, say why in the report.
 7. **Flaw check.** Re-audit every area you changed as if for the first time,
    and look for flaws the fixes added. Then go through every rule above and
    every checklist item, and give each a status: done (with proof), not
    applicable (with reason) or needs the user. Fix what fails, then repeat
    step 6.
 8. **Report.** Save it to `.prodready/report.md`: score before and after, each
-   item done (with proof), skipped (with reason), or needs the user, and the
-   test walkthrough from step 6.
+   item done (with proof), skipped (with reason), or needs the user, the test
+   walkthrough, and every architecture or config change made.
 
 ## Checklist
 
+One line per item. The playbook named in each heading has how to find the
+problem and how to prove the fix.
+
 ### Security (`security.md`)
-- Passwords: Argon2id with library defaults; re-hash old hashes on next login.
-- Secrets on the server only (env or secret manager), never in client bundles or
-  git. Scan the repo and the built bundle. A leaked secret must be rotated.
-- Authorization on the server for every protected route, default deny, owner
-  checks on every record (no IDOR). Role tests expect 403.
-- Parameterized queries only. Escape output by context (XSS). No `eval` on input.
-- Validate type, length, format and range on the server with a schema. Reject
-  unknown fields. Limit upload type and size.
-- Rate limits on auth, reset and costly endpoints, stored in a shared store;
-  429 with `Retry-After`.
-- Cookies `HttpOnly`, `Secure`, `SameSite=Lax`; CSRF protection where needed.
-- Two-factor authentication: TOTP or passkeys, required for admins, offered to
-  everyone; one-time recovery codes; code attempts are rate limited.
-- Row-level security where the database supports it (Postgres, Supabase): on
-  for every table with user data, with owner policies; the service key that
-  bypasses it never reaches a client.
-- Webhooks: verify the provider's signature (HMAC over the raw body,
-  constant-time compare), reject old timestamps, and process each event id once.
-- Least privilege: every role, API key, database user, cloud and CI token has
-  only the permissions it uses. Review them and remove the rest.
-- Security headers: CSP, HSTS, `X-Content-Type-Options`, frame-ancestors.
-- Dependencies: no known critical vulnerabilities (`npm audit`, `pip-audit`);
-  lockfile committed; updates automated (Dependabot or Renovate) and merged
-  regularly.
+- Passwords: Argon2id; re-hash old hashes on next login. 2FA (TOTP or passkeys)
+  required for admins, offered to everyone.
+- Secrets on the server only, never in client bundles or git; rotate any leak.
+- Authorization on the server for every route, default deny, owner checks on
+  every record (no IDOR). Row-level security where the database has it.
+- Refresh tokens rotate on every use; reusing an old one ends that session.
+- Invite, reset and magic links: random, expiring, single-use.
+- Parameterized queries only; output escaped by context (XSS); every input
+  validated on the server with a schema.
+- Uploads: size limit, type checked by content, random names, stored safely.
+- Rate limits on auth, APIs and costly endpoints; 429 with `Retry-After`.
+- Cookies `HttpOnly`, `Secure`, `SameSite`; CSRF protection where cookies
+  authenticate; webhooks signature-checked and processed once.
+- HTTPS everywhere with HSTS; strict CSP and the other security headers.
+- Least privilege for every role, key and token. No known critical
+  vulnerabilities in dependencies; updates automated.
 
 ### Reliability (`reliability.md`)
-- Timeouts on every outbound call; retries with backoff, a cap and jitter.
-- Structured JSON logs with request id; no secrets or personal data in logs.
-- OpenTelemetry traces; P95 latency per route as a histogram.
-- Health and readiness endpoints, probed by the host or a monitor that
-  restarts or alerts on failure. Graceful shutdown drains requests.
-- Error tracking (Sentry or similar) on frontend and backend, with releases and
-  source maps, and an alert on new errors.
-- Graceful errors: a frontend error boundary and a server error handler show a
-  friendly fallback with a next step; technical detail goes to logs only.
-- Feature flags for risky features, so one can be switched off without a
-  redeploy. Start with config or a database table; a flag service needs a yes.
-- Integration tests for the main flows, run in CI.
-- Backups on a schedule, with one restore actually tested.
+- Timeouts on every outbound call; retries with backoff, jitter and a cap.
+- Structured JSON logs with request id and no personal data; OpenTelemetry
+  traces; P95 latency per route; error tracking with alerts.
+- Health and readiness endpoints; uptime monitoring that alerts someone;
+  graceful shutdown.
+- Error boundaries and a server error handler with a friendly next step.
+- Failed jobs land in a dead letter queue that is watched and can be replayed.
+- Versioned migrations with a tested way back. Scheduled backups, with restores
+  tested regularly.
+- Integration tests for the main flows in CI; feature flags for risky features.
 
 ### Performance (`performance.md`)
-- Static assets served through a CDN (most hosts include one) with long cache
-  headers on hashed files.
-- Database connection pooling: one capped pool per process, reused for every
-  request; a pooler (PgBouncer, Supabase pooler) for serverless or many
-  instances.
-- Redis cache-aside for hot reads: versioned keys, TTL on every key, cleared
-  on writes, no per-user data under shared keys, app still works if Redis is down.
-- No N+1 queries; indexes for frequent filters and sorts; bounded result sets
-  with cursor pagination and a server-side max page size.
-- Core Web Vitals on a throttled mid-range phone: LCP < 2.5 s, INP < 200 ms,
-  CLS < 0.1.
-- Images in AVIF or WebP with `srcset`, sizes and dimensions; lazy below the fold.
-- Code split by route; heavy widgets load on demand; no unused dependencies.
-- Debounced search (about 300 ms) that cancels stale requests.
-- Brotli or gzip on text responses; long cache headers on hashed assets.
+- Core Web Vitals on a throttled phone: LCP < 2.5 s, INP < 200 ms, CLS < 0.1.
+- CDN, compression, and long browser caching for hashed assets.
+- Redis cache-aside for hot reads, cleared on writes; app works without it.
+- No N+1 queries; indexes; cursor pagination; pooled database connections.
+- Independent requests run in parallel; identical ones are deduplicated and
+  cached on the client.
+- Search debounced, scroll and resize throttled; stale requests cancelled.
+- Code split by route; heavy widgets and images (AVIF or WebP) load on demand.
+- Long lists virtualized; needless re-renders removed where profiling shows
+  them; no memory leaks.
 
 ### UX and accessibility (`ux.md`)
-- WCAG 2.2 AA: text contrast 4.5:1 (3:1 large), visible focus, full keyboard
-  use, labels on inputs, alt text, semantic headings and landmarks, buttons
-  that are buttons.
-- Touch targets at least 24 px (44 px recommended).
-- Every data view has loading (skeleton), empty, error and success states.
-- Optimistic updates only for reversible actions, with rollback on failure.
-- No layout shift; responsive at 360, 768 and 1280 px with no sideways scroll.
-- Motion respects `prefers-reduced-motion` by swapping, not deleting, feedback.
-- Toast notifications for success, error, warning and info: in a live region,
-  dismissible, errors stay until dismissed, and never the only place an error
-  is shown.
-- Form validation: a specific message next to each invalid field, linked with
-  `aria-describedby`, shown on blur and submit; server errors mapped to their
-  fields; focus moves to the first invalid field; typed input is kept.
-- Undo for deletes, archives, moves and bulk actions: a toast with Undo for
-  about 5-10 seconds, backed by a soft delete. Confirm dialogs only for actions
-  that truly can't be undone.
-- Dark mode: follows `prefers-color-scheme`, with a saved toggle and no flash
-  of the wrong theme; every text and icon keeps its contrast in both themes.
-- Consistent UI: one type scale, spacing scale and set of colour tokens; one
-  button component with the same variants and states everywhere; the same
-  pattern for the same interaction on every page.
+- WCAG 2.2 AA: contrast, visible focus, full keyboard use, labels, semantics;
+  touch targets 24 px or more.
+- Every data view has loading, empty, error (with retry) and success states.
+- Every click or tap shows a response within 100 ms; optimistic updates only
+  for reversible actions, with rollback.
+- Specific form errors next to each field, live once a field has been touched.
+- Toasts in a live region; undo for deletes and bulk actions.
+- Scroll position and filters survive Back. No layout shift; works at 360, 768
+  and 1280 px. Motion respects `prefers-reduced-motion`.
+- Design tokens for colour, type, spacing, shadow and radius; one component per
+  job; dark mode without a flash.
 
 ### Edge cases (`harden.md`)
-- Long text (100+ characters), emoji, RTL and CJK input don't break layouts.
-  Use logical CSS properties (`margin-inline-start`).
-- Offline and slow networks show clear errors with retry, not frozen spinners.
-- Double-clicking submit creates one record. Large lists (1,000+ items) stay
-  fast. Forced API errors show useful messages.
-- Error messages say what happened and what to do, and never leak stack traces.
+- Long text, emoji, RTL and CJK don't break layouts.
+- Offline and slow networks show clear errors with retry.
+- Double submits create one record; large lists stay fast; expired sessions and
+  forced API errors show useful messages, never stack traces.
 
 ### Scalability (`scale.md`)
-- Stateless servers: sessions, counters, caches and uploads in shared stores.
-- Slow work (email, exports, webhooks, media) goes to a background queue.
-- Circuit breakers with fallbacks around external services.
-- Idempotency keys on payments and other non-repeatable writes.
-- Several instances behind a load balancer, only with the user's yes.
+- Stateless servers; uploads and media in object storage, not on local disk.
+- Slow work goes to a background queue.
+- Backpressure: bounded queues and concurrency; shed load with 429 or 503.
+- Circuit breakers around external services; idempotency keys on payments.
+- Only when measurements justify it, and with the user's yes: load balancing,
+  autoscaling, read replicas, table partitioning.
 
 ### Deployment (`deploy.md`)
-- Automated pipeline: build, test and deploy on merge, the same way every
-  time; the same build moves from staging to production.
-- Staging environment like production, with its own database and keys; every
-  release goes there first.
-- Environments separated: config per environment from env vars; development
-  and staging never touch production data or keys.
-- Rollback: one command restores the last good release; deploys roll back
-  automatically when health checks fail; migrations stay backward compatible.
-- Monitoring: response times (P95), error rates, CPU and memory, slow queries
-  and database connections, on a dashboard with alerts.
-- Load testing (k6 or Artillery) on staging, up to expected peak and twice
-  that; record P95, error rate and the breaking point.
+- Automated build, test and deploy; staging first, with its own database and
+  keys; environments separated.
+- One-command rollback; backward-compatible migrations.
+- Dashboard and alerts for P95, errors, CPU, memory and slow queries.
+- Load test on staging to find the breaking point.
 
 ## Done when
 

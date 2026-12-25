@@ -48,11 +48,16 @@ def targets(desc, body):
     }
 
 
+WINDSURF_LIMIT = 12000  # characters; Windsurf rejects longer workflow files
+
+
 def main():
     check = '--check' in sys.argv
     desc, body = parse(SKILL.read_text(encoding='utf8'))
     stale = []
     for rel, content in targets(desc, body).items():
+        if rel.startswith('.windsurf/') and len(content) > WINDSURF_LIMIT:
+            sys.exit(f'{rel} is {len(content)} characters, over the {WINDSURF_LIMIT} limit. Shorten SKILL.md and move detail to references/.')
         path = ROOT / rel
         if path.exists() and path.read_text(encoding='utf8') == content:
             continue

@@ -2,14 +2,14 @@
 
 # prodready
 
-**Type `/prodready` and your AI coding agent audits and hardens your whole app for production:** security, reliability, performance, UX and accessibility, edge cases and scalability. Findings are ranked P0 to P3, every fix is checked, and you get a scored report of what was done, what was skipped, and what still needs you.
+**Type `/prodready` and your AI coding agent audits and hardens your whole app for production:** security, reliability, performance, UX and accessibility, edge cases, scalability and deployment. Findings are ranked P0 to P3, every fix is checked, and you get a scored report of what was done, what was skipped, and what still needs you.
 
 Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, and any agent that reads `AGENTS.md` or Agent Skills.
 
 <p>
 <a href="LICENSE"><img alt="Free for personal use" src="https://img.shields.io/badge/personal%20use-free-2ea44f"></a>
 <a href="COMMERCIAL.md"><img alt="Commercial licence available" src="https://img.shields.io/badge/commercial-licence-0b6ff2"></a>
-<img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-555">
+<img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-555">
 </p>
 
 > **Free for personal and noncommercial use.** Using it on paid work or in a company? You need a [commercial licence](COMMERCIAL.md). Companies can evaluate it free for 30 days.
@@ -26,12 +26,13 @@ One skill that audits and fixes the whole app, in seven areas, and tests it by h
 
 | Area | What the agent checks and fixes |
 |------|---------------------|
-| **Security** | Argon2id passwords, server-only secrets, authorization and record ownership (no IDOR), parameterized queries, XSS, input and upload validation, rate limits, cookies and CSRF, security headers, vulnerable dependencies |
-| **Reliability** | Timeouts and retries, structured logs, OpenTelemetry traces, P95 latency, health checks, graceful shutdown, integration tests, tested backups, automatic rollback |
-| **Performance** | Redis caching with invalidation, N+1 queries, indexes, cursor pagination, Core Web Vitals (LCP, INP, CLS), AVIF/WebP images, code splitting, debounced search, compression |
-| **UX and accessibility** | WCAG 2.2 AA (contrast, keyboard, focus, labels, semantics), touch targets, loading, empty and error states, optimistic UI with rollback, no layout shift, responsive layouts, reduced motion |
+| **Security** | Argon2id passwords, 2FA, refresh token rotation, single-use invite links, server-only secrets, authorization and record ownership (no IDOR), row-level security, parameterized queries, XSS, input and upload validation, rate limits, CSRF, webhook signatures, HTTPS, CSP and security headers, vulnerable dependencies |
+| **Reliability** | Timeouts and retries, structured logs, OpenTelemetry traces, P95 latency, error tracking, error boundaries, health checks, uptime monitoring, graceful shutdown, dead letter queues, versioned migrations, integration tests, tested backups |
+| **Performance** | Redis caching with invalidation, N+1 queries, indexes, cursor pagination, Core Web Vitals (LCP, INP, CLS), AVIF/WebP images, code splitting, parallel and deduplicated requests, debouncing and throttling, virtualized lists, needless re-renders, memory leaks, browser caching, CDN, compression |
+| **UX and accessibility** | WCAG 2.2 AA (contrast, keyboard, focus, labels, semantics), touch targets, loading, empty and error states with retry, instant feedback, form validation, undo, scroll restoration, design tokens, dark mode, no layout shift, responsive layouts, reduced motion |
 | **Edge cases** | Long text, emoji, right-to-left and CJK text, offline and slow networks, double submits, large data, forced API errors, session expiry, concurrent edits |
-| **Scalability** | Stateless servers, background queues, circuit breakers, idempotency keys, connection pools, load balancing |
+| **Scalability** | Stateless servers, object storage, background queues, backpressure, circuit breakers, idempotency keys, and, only when measurements justify them, load balancing, autoscaling, read replicas and partitioning |
+| **Deployment** | Automated pipeline, staging, separate environments, rollback, backward-compatible migrations, monitoring, load testing |
 
 See a shortened real run in [EXAMPLES.md](EXAMPLES.md).
 
@@ -57,7 +58,7 @@ Areas: `security`, `reliability`, `performance`, `ux`, `harden`, `scale`, `deplo
 5. **Fix and verify.** All P0s first, then by area. Each fix runs its check: a test, a curl command, a Lighthouse score.
 6. **Report.** It saves `.prodready/report.md` with the score before and after, the proof for each fix, and what still needs you.
 
-The main skill stays small (about 8 KB). Detailed playbooks for each area load only when the agent works on that area, so you don't pay for context you don't use.
+The main skill stays small (about 10 KB). Detailed playbooks for each area load only when the agent works on that area, so you don't pay for context you don't use.
 
 ## Install
 

@@ -25,9 +25,11 @@ then check by keyboard. Automated tools catch about a third of issues.
 
 Every view that loads data needs four states:
 
-- **Loading:** a skeleton shaped like the content, not a blank page.
+- **Loading:** a skeleton shaped like the content, not a blank page. Show real
+  progress for uploads and anything over about 10 seconds.
 - **Empty:** what this is, and the next action (create, import, clear filters).
-- **Error:** what happened, what to do, and a retry.
+- **Error:** what happened, what to do, and a Retry button that repeats only
+  the failed action and keeps the user's input.
 - **Success:** confirmation for actions that aren't otherwise visible.
 
 Optimistic updates suit quick, reversible actions (like, toggle, reorder). Roll
@@ -37,9 +39,17 @@ back and explain on failure. Don't use them for payments or deletes.
 
 | Item | Check |
 |---|---|
+| Instant feedback | Every click or tap changes something within 100 ms: a pressed state, a spinner in the button, or the optimistic result. Buttons are disabled while their action runs |
 | Toasts | Success, error, warning and info look different (icon and colour, not colour alone); live region (`role="status"`, `role="alert"` for errors); dismissible; errors stay until dismissed; never the only place an error appears |
-| Form validation | A specific message next to each invalid field ("Enter a date after today", not "Invalid"); linked with `aria-describedby` and `aria-invalid`; checked on blur and submit; server errors mapped to their fields; focus moves to the first invalid field; typed input is kept |
+| Form validation | A specific message next to each invalid field ("Enter a date after today", not "Invalid"); linked with `aria-describedby` and `aria-invalid`; first checked on blur or submit, then live as the user corrects it (never while they first type); server errors mapped to their fields; focus moves to the first invalid field; typed input is kept |
 | Undo | Deletes, archives, moves and bulk actions show a toast with Undo for 5-10 seconds, backed by a soft delete on the server. Confirm dialogs only for actions that truly can't be undone |
+
+## Navigation
+
+- Back returns to the same scroll position, filters, tab and page of results.
+  Use the router's scroll restoration, keep filters in the URL, and cache list
+  data so the page has its height before scrolling. A new page starts at the top
+  with focus moved to its heading.
 
 ## Layout and responsive
 
@@ -49,8 +59,11 @@ back and explain on failure. Don't use them for payments or deletes.
 
 ## Theming
 
-- Colours, spacing and radii come from tokens or CSS variables, not literals
-  repeated across files.
+- Colours, type, spacing, shadows and radii come from one file of tokens or CSS
+  variables, not literals repeated across files. Name them by role
+  (`--color-danger`), not by value (`--red-500`).
+- Outdoors and on dim screens, 4.5:1 is the floor. Aim for 7:1 on body text and
+  main actions if the app is used outside.
 - Dark mode: follows `prefers-color-scheme`, with a toggle saved per user. Set
   the theme before first paint so the wrong theme never flashes. Every text and
   icon keeps its contrast in both themes; check charts and images too.

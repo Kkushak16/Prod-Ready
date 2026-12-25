@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0 (2026-12-26)
+
+- Performance: parallel and deduplicated requests, client-side data caching, throttled scroll and resize handlers, list virtualization, profiled React re-renders, memory leak checks.
+- UX: feedback within 100 ms, retry on every error state, scroll and filter restoration, live form validation after first touch, tokens for shadows and type, stronger contrast for outdoor use.
+- Security: refresh token rotation with reuse detection, single-use expiring invite and reset links, HTTPS enforcement, content-based upload checks, stricter CSP and CSRF checks.
+- Scalability: object storage, backpressure, autoscaling limits, read replicas and partitioning, with an order to try them in.
+- Reliability: dead letter queues, uptime monitoring, versioned migrations, scheduled restore tests.
+- Process: one change at a time, measured before and after; console, network and memory checks; architecture and config changes recorded in the report.
+- Fixed: the Windsurf workflow had grown past Windsurf's 12,000-character limit. The main checklist is shorter, detail moved to the playbooks, and `sync.py` now fails if the limit is passed.
+
 ## 2.1.0 (2026-12-25)
 
 - New area and command: `deploy` (automated pipeline, staging, environment separation, rollback, safe migrations, monitoring, load testing). Audits now score seven areas out of 28.
